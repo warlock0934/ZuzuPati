@@ -1,0 +1,53 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>ZuZuPati</title>
+<style>:root{color-scheme:light dark}body{font:16px system-ui;max-width:420px;margin:auto;padding:20px}
+h1{color:#14877b}input,button{font:inherit;width:100%;box-sizing:border-box;padding:12px;margin:4px 0;border-radius:12px;border:1px solid #888}
+button{background:#0f6b62;color:#fff;border:0}#kart{font-size:30px;letter-spacing:4px;text-align:center}[hidden]{display:none}</style></head><body>
+<h1>🐾 ZuZuPati</h1><p>5 alışverişte 1 hediye</p>
+<input id="uad" placeholder="Adın Soyadın" hidden>
+<input id="tel" inputmode="tel" placeholder="Telefon (05xx…)">
+<div id="musteri"><input id="sifre" type="password" placeholder="Şifre"><button data-i="giris">Giriş yap</button>
+<button data-i="uye" hidden>Üye ol</button>
+<p><small id="not" hidden>Adın ve telefonun yalnızca sadakat kartın için kaydedilir.</small></p>
+<button id="gecis">Üye değil misin? Üye ol</button></div>
+<div id="kasaEkrani" hidden>
+<input id="kasa" type="password" placeholder="Kasa şifresi">
+<input id="ad" placeholder="Müşteri adı (yeni kayıt)">
+<input id="yeni" placeholder="Müşteri şifresi (yeni kayıt / değiştirme)">
+<button data-i="getir">Müşteriyi getir</button><button data-i="ekle">Yeni müşteri ekle</button>
+<button data-i="damga">Damga bas</button><button data-i="geri">Geri al</button>
+<button data-i="hediye">Hediyeyi ver</button><button data-i="sifre">Şifreyi değiştir</button></div>
+<p id="kart"></p><p id="durum" role="status"></p>
+<script>
+// Supabase'den kopyaladığın iki değeri buraya yaz:
+const URL_="SUPABASE_PROJE_ADRESI", KEY="SUPABASE_PUBLISHABLE_KEY";
+const $=id=>document.getElementById(id);
+if(location.hash==="#kasa"){$("musteri").hidden=true;$("kasaEkrani").hidden=false}
+addEventListener("hashchange",()=>location.reload());
+$("gecis").onclick=()=>{
+  const u=$("uad").hidden; $("uad").hidden=$("not").hidden=!u;
+  document.querySelector('[data-i="uye"]').hidden=!u;
+  document.querySelector('[data-i="giris"]').hidden=u;
+  $("gecis").textContent=u?"Zaten üyeyim, giriş yap":"Üye değil misin? Üye ol";
+  $("kart").textContent=$("durum").textContent="";
+};
+$("tel").oninput=()=>{$("kart").textContent=$("durum").textContent=""};
+document.querySelectorAll("button[data-i]").forEach(b=>b.onclick=async()=>{
+  const tel=$("tel").value.replace(/\D/g,"").replace(/^(90|0)/,""), i=b.dataset.i;
+  $("kart").textContent="";
+  if(tel.length!==10){$("durum").textContent="10 haneli telefon numarası yaz.";return}
+  const [fn,body]=i==="giris"?["giris",{p_tel:tel,p_sifre:$("sifre").value}]
+    :i==="uye"?["uye",{p_tel:tel,p_ad:$("uad").value,p_sifre:$("sifre").value}]
+    :["kasa",{p_kasa:$("kasa").value,p_islem:i,p_tel:tel,p_ad:$("ad").value,p_sifre:$("yeni").value}];
+  b.disabled=true;$("durum").textContent="Bekle…";
+  try{
+    const r=await fetch(URL_+"/rest/v1/rpc/"+fn,{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:JSON.stringify(body)});
+    if(!r.ok)throw 0;
+    const d=await r.json();
+    if(d.hata)$("durum").textContent=d.hata;
+    else{$("kart").textContent="🐾".repeat(d.damga)+"⚪".repeat(5-d.damga);
+      $("durum").textContent=(d.ad||"")+" · "+d.damga+"/5 damga · Alınan hediye: "+d.hediye+(d.damga===5?" · 🎁 Hediyen hazır!":"")}
+  }catch(e){$("durum").textContent="Bağlantı hatası, tekrar dene."}
+  b.disabled=false;
+});
+</script></body></html>
