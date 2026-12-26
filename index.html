@@ -21,9 +21,10 @@ button{background:#d61f7a;font-weight:600}a{color:#d61f7a}</style></head><body>
 <input id="yeni" placeholder="Müşteri şifresi (yeni kayıt / değiştirme)">
 <button data-i="getir">Müşteriyi getir</button><button data-i="ekle">Yeni müşteri ekle</button>
 <button data-i="damga">Damga bas</button><button data-i="geri">Geri al</button>
-<button data-i="hediye">Hediyeyi ver</button><button data-i="sifre">Şifreyi değiştir</button></div>
+<button data-i="hediye">Hediyeyi ver</button><button data-i="sifre">Şifreyi değiştir</button>
+<button id="listeBtn">Müşteri listesi</button><div id="liste"></div></div>
 <p id="kart"></p><p id="durum" role="status"></p>
-<p><a href="tel:+905448450724">Mama Hattı: 0 544 845 07 24</a></p>
+<p><a href="tel:+905417234903">Mama Hattı: 0 541 723 49 03</a></p>
 <script>
 // Supabase'den kopyaladığın iki değeri buraya yaz:
 const URL_="https://sdlvnedrcarypgbpzoon.supabase.co", KEY="sb_publishable_YVwgeGK0zcZlZD_-r1GTEg_WSyPJ4h6";
@@ -56,4 +57,20 @@ document.querySelectorAll("button[data-i]").forEach(b=>b.onclick=async()=>{
   }catch(e){$("durum").textContent="Bağlantı hatası, tekrar dene."}
   b.disabled=false;
 });
+$("listeBtn").onclick=async()=>{
+  const box=$("liste");box.textContent="Bekle…";
+  try{
+    const r=await fetch(URL_+"/rest/v1/rpc/liste",{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:JSON.stringify({p_kasa:$("kasa").value})});
+    if(!r.ok)throw 0;
+    const d=await r.json();
+    if(d.hata){box.textContent=d.hata;return}
+    box.textContent="Toplam müşteri: "+d.musteriler.length;
+    d.musteriler.forEach(m=>{
+      const p=document.createElement("p");
+      p.textContent=(m.ad||"İsimsiz")+" · 0"+m.tel+" · "+m.damga+"/5 damga · "+m.hediye+" hediye";
+      p.onclick=()=>{$("tel").value="0"+m.tel;scrollTo(0,0)};
+      box.append(p);
+    });
+  }catch(e){box.textContent="Liste alınamadı. liste.sql çalıştırıldı mı?"}
+};
 </script></body></html>
