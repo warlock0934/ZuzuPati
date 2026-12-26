@@ -1,0 +1,33 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>ZuZuPati Müşteriler</title>
+<style>:root{color-scheme:light dark}body{font:16px system-ui;max-width:420px;margin:auto;padding:20px}
+h1{color:#14877b}input,button{font:inherit;width:100%;box-sizing:border-box;padding:12px;margin:4px 0;border-radius:12px;border:1px solid #888}
+button{background:#0f6b62;color:#fff;border:0}#kart{font-size:30px;letter-spacing:4px;text-align:center}[hidden]{display:none}
+:root{color-scheme:light}body{background:#fff2f8;color:#8a1253;text-align:center}
+h1{color:#d61f7a;margin-bottom:0}img{display:block;width:100%;border-radius:16px}
+input{background:#fff;color:#8a1253;border:2px solid #f3a6cc}input::placeholder{color:#b0628a}
+button{background:#d61f7a;font-weight:600}a{color:#d61f7a}</style></head><body>
+<h1>📋 Müşteriler</h1>
+<input id="kasa" type="password" placeholder="Kasa şifresi">
+<button id="btn">Listeyi göster</button>
+<div id="liste"></div>
+<p><a href="./#kasa">← Kasa ekranına dön</a></p>
+<script>
+const URL_="https://sdlvnedrcarypgbpzoon.supabase.co", KEY="sb_publishable_YVwgeGK0zcZlZD_-r1GTEg_WSyPJ4h6";
+const $=id=>document.getElementById(id);
+$("btn").onclick=async()=>{
+  const box=$("liste");box.textContent="Bekle…";
+  try{
+    const r=await fetch(URL_+"/rest/v1/rpc/liste",{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:JSON.stringify({p_kasa:$("kasa").value})});
+    if(!r.ok)throw 0;
+    const d=await r.json();
+    if(d.hata){box.textContent=d.hata;return}
+    box.textContent="Toplam müşteri: "+d.musteriler.length;
+    d.musteriler.forEach(m=>{
+      const p=document.createElement("p");
+      p.textContent=(m.ad||"İsimsiz")+" · 0"+m.tel+" · "+m.damga+"/5 damga · "+m.hediye+" hediye";
+      box.append(p);
+    });
+  }catch(e){box.textContent="Liste alınamadı. liste.sql çalıştırıldı mı?"}
+};
+</script></body></html>
