@@ -12,12 +12,12 @@ button{background:#d61f7a;font-weight:600}a{color:#d61f7a}#qr:not(:empty){backgr
 <input id="tel" inputmode="tel" placeholder="Telefon (05xx…)">
 <div id="musteri"><input id="sifre" type="password" placeholder="Şifre"><button data-i="giris">Giriş yap</button>
 
-<button onclick="location.href='uye.html'">Yeni müşteri kayıt</button></div>
+</div>
 <div id="kasaEkrani" hidden>
 <input id="kasa" type="password" placeholder="Kasa şifresi">
-<input id="ad" placeholder="Müşteri adı (yeni kayıt)">
-<input id="yeni" placeholder="Müşteri şifresi (yeni kayıt / değiştirme)">
-<button data-i="getir">Müşteriyi getir</button><button data-i="ekle">Yeni müşteri ekle</button>
+<label style="display:block;margin:4px 0"><input id="hatirla" type="checkbox" style="width:auto"> Kasa şifresini hatırla</label>
+<input id="yeni" placeholder="Müşteri şifresi (değiştirmek için)">
+<button data-i="getir">Müşteriyi getir</button><button onclick="location.href='uye.html'">Yeni müşteri kayıt</button>
 <button data-i="damga">Damga bas</button><button data-i="geri">Geri al</button>
 <button data-i="hediye">Hediyeyi ver</button><button data-i="sifre">Şifreyi değiştir</button>
 <p><a href="liste.html">📋 Müşteri listesi</a></p></div>
@@ -29,7 +29,6 @@ button{background:#d61f7a;font-weight:600}a{color:#d61f7a}#qr:not(:empty){backgr
 const URL_="https://sdlvnedrcarypgbpzoon.supabase.co", KEY="sb_publishable_YVwgeGK0zcZlZD_-r1GTEg_WSyPJ4h6";
 const $=id=>document.getElementById(id);
 if(location.hash.startsWith("#kasa")){$("musteri").hidden=true;$("kasaEkrani").hidden=false;
-  try{$("kasa").value=localStorage.getItem("kasa")||""}catch(e){}
   const t=location.hash.split(":")[1];
   if(t){$("tel").value="0"+t;setTimeout(()=>{if($("kasa").value)document.querySelector('[data-i="getir"]').click()})}
 }
@@ -41,7 +40,7 @@ document.querySelectorAll("button[data-i]").forEach(b=>b.onclick=async()=>{
   if(tel.length!==10){$("durum").textContent="10 haneli telefon numarası yaz.";return}
   const [fn,body]=i==="giris"?["giris",{p_tel:tel,p_sifre:$("sifre").value}]
     :i==="uye"?["uye",{p_tel:tel,p_ad:$("uad").value,p_sifre:$("sifre").value}]
-    :["kasa",{p_kasa:$("kasa").value,p_islem:i,p_tel:tel,p_ad:$("ad").value,p_sifre:$("yeni").value}];
+    :["kasa",{p_kasa:$("kasa").value,p_islem:i,p_tel:tel,p_sifre:$("yeni").value}];
   b.disabled=true;$("durum").textContent="Bekle…";
   try{
     const r=await fetch(URL_+"/rest/v1/rpc/"+fn,{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:JSON.stringify(body)});
@@ -49,11 +48,14 @@ document.querySelectorAll("button[data-i]").forEach(b=>b.onclick=async()=>{
     const d=await r.json();
     if(d.hata)$("durum").textContent=d.hata;
     else{
-      if(fn==="kasa"){try{localStorage.setItem("kasa",body.p_kasa)}catch(e){}}
-      else if(window.QRCode)new QRCode($("qr"),{text:location.origin+location.pathname.replace("uye.html","")+"#kasa:"+tel,width:200,height:200});
+      if(fn!=="kasa"&&window.QRCode)new QRCode($("qr"),{text:location.origin+location.pathname.replace("uye.html","")+"#kasa:"+tel,width:200,height:200});
       $("kart").textContent="🐾".repeat(d.damga)+"⚪".repeat(5-d.damga);
       $("durum").textContent=(d.ad||"")+" · "+d.damga+"/5 damga · Alınan hediye: "+d.hediye+(d.damga===5?" · 🎁 Hediyen hazır!":"")}
   }catch(e){$("durum").textContent="Bağlantı hatası, tekrar dene."}
   b.disabled=false;
 });
+try{const k=localStorage.getItem("kasa");if(k){$("kasa").value=k;$("hatirla").checked=true}}catch(e){}
+$("hatirla").onchange=$("kasa").oninput=()=>{
+  try{$("hatirla").checked&&$("kasa").value?localStorage.setItem("kasa",$("kasa").value):localStorage.removeItem("kasa")}catch(e){}
+};
 </script></body></html>

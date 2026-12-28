@@ -9,6 +9,7 @@ input{background:#fff;color:#8a1253;border:2px solid #f3a6cc}input::placeholder{
 button{background:#d61f7a;font-weight:600}a{color:#d61f7a}</style></head><body>
 <h1>📋 Müşteriler</h1>
 <input id="kasa" type="password" placeholder="Kasa şifresi">
+<label style="display:block;margin:4px 0"><input id="hatirla" type="checkbox" style="width:auto"> Kasa şifresini hatırla</label>
 <button id="btn">Listeyi göster</button>
 <div id="liste"></div>
 <p><a href="./#kasa">← Kasa ekranına dön</a></p>
@@ -29,5 +30,9 @@ $("btn").onclick=async()=>{
       box.append(p);
     });
   }catch(e){box.textContent="Liste alınamadı. liste.sql çalıştırıldı mı?"}
+};
+try{const k=localStorage.getItem("kasa");if(k){$("kasa").value=k;$("hatirla").checked=true}}catch(e){}
+$("hatirla").onchange=$("kasa").oninput=()=>{
+  try{$("hatirla").checked&&$("kasa").value?localStorage.setItem("kasa",$("kasa").value):localStorage.removeItem("kasa")}catch(e){}
 };
 </script></body></html>
