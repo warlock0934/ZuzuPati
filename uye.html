@@ -13,7 +13,6 @@ button{background:#d61f7a;font-weight:600}a{color:#d61f7a}#qr:not(:empty){backgr
 <label style="display:block;margin:4px 0"><input id="hatirla" type="checkbox" style="width:auto"> Kasa şifresini hatırla</label>
 <input id="ad" placeholder="Müşterinin adı soyadı">
 <input id="tel" inputmode="tel" placeholder="Telefon (05xx…)">
-<input id="sifre" placeholder="Müşteri şifresi (en az 6 karakter)">
 <button id="btn">Müşteriyi kaydet</button>
 <p id="durum" role="status"></p>
 <p><a href="./#kasa">← Kasa ekranına dön</a></p>
@@ -25,11 +24,11 @@ $("btn").onclick=async()=>{
   if(!ad||tel.length!==10){$("durum").textContent="Ad ve 10 haneli telefon yaz.";return}
   $("btn").disabled=true;$("durum").textContent="Bekle…";
   try{
-    const r=await fetch(URL_+"/rest/v1/rpc/kasa",{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:JSON.stringify({p_kasa:$("kasa").value,p_islem:"ekle",p_tel:tel,p_ad:ad,p_sifre:$("sifre").value})});
+    const r=await fetch(URL_+"/rest/v1/rpc/kasa",{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:JSON.stringify({p_kasa:$("kasa").value,p_islem:"ekle",p_tel:tel,p_ad:ad,p_sifre:crypto.randomUUID()})});
     if(!r.ok)throw 0;
     const d=await r.json();
     if(d.hata)$("durum").textContent=d.hata;
-    else{$("durum").textContent=ad+" kaydedildi ✅";$("ad").value=$("tel").value=$("sifre").value=""}
+    else{$("durum").textContent=ad+" kaydedildi ✅";$("ad").value=$("tel").value=""}
   }catch(e){$("durum").textContent="Bağlantı hatası, tekrar dene."}
   $("btn").disabled=false;
 };
