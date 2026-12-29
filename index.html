@@ -1,5 +1,5 @@
 <!doctype html><html lang="tr"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>ZuZuPati</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><title>ZuZuPati</title>
 <style>:root{color-scheme:light dark}body{font:16px system-ui;max-width:420px;margin:auto;padding:20px}
 h1{color:#14877b}input,button{font:inherit;width:100%;box-sizing:border-box;padding:12px;margin:4px 0;border-radius:12px;border:1px solid #888}
 button{background:#0f6b62;color:#fff;border:0}#kart{font-size:48px;letter-spacing:4px;text-align:center}[hidden]{display:none}
@@ -9,8 +9,9 @@ input{background:#fff;color:#8a1253;border:2px solid #f3a6cc}input::placeholder{
 button{background:#d61f7a;font-weight:600}a{color:#d61f7a}</style><style>body{background:#fff}#durum{white-space:pre-line;line-height:1.9;font-weight:600}</style><style>input{padding:16px;border-radius:16px;font-size:18px;text-align:center;margin:6px 0}
 button{padding:16px;border-radius:16px;font-size:18px;margin:6px 0}button:active{transform:scale(.98)}
 input:focus-visible,button:focus-visible{outline:3px solid #8a1253;outline-offset:2px}h1{margin:8px 0 2px}</style><style>
-body.g{margin:0;padding:0;max-width:none;background:#fbc4e2;display:flex;justify-content:center}
-#giris{position:relative;flex:none;align-self:flex-start;container-type:inline-size;width:min(100vw,max(47dvh,340px),500px)}
+body.g{margin:0;padding:0;max-width:none;min-height:100dvh;overflow-x:hidden;background:#fbc4e2;display:flex;justify-content:center}
+#giris{position:relative;flex:none;align-self:flex-start;container-type:inline-size;width:100vw}
+@media(min-width:600px){#giris{width:min(46vh,500px)}}
 #giris>img{display:block;width:100%;border-radius:0}
 #giris #tel,#giris button,#giris a,#giris #durum{position:absolute;margin:0;box-sizing:border-box}
 #giris #tel{left:19%;width:73%;top:48.4%;height:5.4%;padding:0;border:0;background:transparent;text-align:left;font-size:max(16px,4.2cqw);color:#8a1253}
