@@ -126,6 +126,5 @@ if(location.hash.startsWith("#kasa")){
   [...document.body.children].forEach(e=>{if(e.tagName!=="SCRIPT")e.hidden=true});
   document.body.append(u,y);document.body.classList.add("kp");
   $("tel").placeholder="Müşteri telefonu";$("tel").autocomplete="off";
-  $("tel").addEventListener("input",()=>{const d=$("tel").value.replace(/\D/g,"").slice(0,11);$("tel").value=[d.slice(0,4),d.slice(4,7),d.slice(7,9),d.slice(9)].filter(Boolean).join(" ")});
 }
 </script></body></html>
